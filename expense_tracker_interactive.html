@@ -1,58 +1,206 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Expense Tracker</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="container">
-      <h1>Expense Tracker</h1>
+<style>
+  body { font-family: var(--font-sans); color: var(--text-primary); }
+  .container { max-width: 700px; margin: 0 auto; padding: 1.5rem 0; }
+  .card { background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  h1 { font-size: 22px; font-weight: 500; margin: 0 0 1.5rem 0; color: var(--text-primary); }
+  h2 { font-size: 16px; font-weight: 500; margin: 0 0 1rem 0; }
+  .form-group { display: flex; gap: 12px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .form-group input, .form-group select { flex: 1; min-width: 120px; padding: 8px 12px; border: 0.5px solid var(--border); border-radius: 6px; font-size: 14px; background: var(--surface-1); color: var(--text-primary); }
+  .form-group button { padding: 8px 20px; background: transparent; border: 0.5px solid var(--border-strong); border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text-primary); transition: background 0.2s; }
+  .form-group button:hover { background: var(--surface-1); }
+  .form-group button:active { transform: scale(0.98); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--surface-1); padding: 1rem; border-radius: 8px; text-align: center; }
+  .stat-label { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .stat-value { font-size: 24px; font-weight: 500; color: var(--text-primary); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; padding: 12px; background: var(--surface-1); border-bottom: 0.5px solid var(--border); font-weight: 500; color: var(--text-secondary); }
+  td { padding: 12px; border-bottom: 0.5px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  .category-badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+  .category-food { background: var(--bg-warning); color: var(--text-warning); }
+  .category-transport { background: var(--bg-accent); color: var(--text-accent); }
+  .category-entertainment { background: var(--bg-success); color: var(--text-success); }
+  .category-other { background: var(--bg-danger); color: var(--text-danger); }
+  .amount { text-align: right; font-weight: 500; color: var(--text-primary); }
+  .delete-btn { background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 16px; padding: 4px; }
+  .delete-btn:hover { color: var(--text-danger); }
+  .empty-state { text-align: center; color: var(--text-secondary); padding: 2rem 1rem; }
+  .code-highlight { background: var(--surface-1); border-left: 3px solid var(--border-accent); padding: 12px; border-radius: 4px; font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); margin: 1rem 0; overflow-x: auto; }
+</style>
 
-      <form id="expenseForm" class="expense-form">
-        <div class="field-group">
-          <label for="expenseName">Expense Name</label>
-          <input id="expenseName" name="expenseName" type="text" placeholder="e.g. Groceries" required />
-        </div>
-
-        <div class="field-group">
-          <label for="expenseAmount">Amount</label>
-          <input id="expenseAmount" name="expenseAmount" type="number" min="0.01" step="0.01" placeholder="0.00" required />
-        </div>
-
-        <div class="field-group">
-          <label for="expenseCategory">Category</label>
-          <select id="expenseCategory" name="expenseCategory">
-            <option value="Food">Food</option>
-            <option value="Housing">Housing</option>
-            <option value="Transport">Transport</option>
-            <option value="Utilities">Utilities</option>
-            <option value="Entertainment">Entertainment</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-
-        <button type="button" id="addExpenseBtn">Add Expense</button>
-      </form>
-
-      <div class="summary">
-        <h2>Total Expenses</h2>
-        <p id="totalAmount">$0.00</p>
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Amount</th>
-            <th>Category</th>
-          </tr>
-        </thead>
-        <tbody id="expenseTableBody"></tbody>
-      </table>
+<div class="container">
+  <h1>Expense tracker - fully interactive</h1>
+  
+  <div class="card">
+    <h2>Part 1: Array of objects (the data structure)</h2>
+    <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 1rem 0;">Each expense is stored as an object with name, amount, and category:</p>
+    <div class="code-highlight">const expenses = [
+  { name: "Lunch", amount: 12.50, category: "Food" },
+  { name: "Uber", amount: 15.00, category: "Transport" }
+]</div>
+  </div>
+  
+  <div class="card">
+    <h2>Add expense</h2>
+    <div class="form-group">
+      <input type="text" id="expenseName" placeholder="Expense name" />
+      <input type="number" id="expenseAmount" placeholder="Amount" step="0.01" min="0" />
+      <select id="expenseCategory">
+        <option value="">Select category</option>
+        <option value="Food">Food</option>
+        <option value="Transport">Transport</option>
+        <option value="Entertainment">Entertainment</option>
+        <option value="Other">Other</option>
+      </select>
+      <button id="addBtn" onclick="addExpense()">Add expense</button>
     </div>
+  </div>
+  
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Total expenses</div>
+      <div class="stat-value" id="totalDisplay">$0.00</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Number of expenses</div>
+      <div class="stat-value" id="countDisplay">0</div>
+    </div>
+  </div>
+  
+  <div class="card">
+    <h2>Expenses</h2>
+    <div id="tableContainer"></div>
+  </div>
+  
+  <div class="card" style="background: var(--bg-accent); border: 0.5px solid var(--border-accent);">
+    <h2 style="color: var(--text-accent); margin-top: 0;">Part 2: Calculate total function</h2>
+    <p style="font-size: 13px; color: var(--text-accent); margin: 0;">Loops through all expenses, sums amounts, formats to 2 decimal places:</p>
+    <div class="code-highlight" style="border-left-color: var(--text-accent);">function calculateTotal(arr) {
+  let total = 0;
+  for (let i = 0; i < arr.length; i++) {
+    total += arr[i].amount;
+  }
+  return Math.round(total * 100) / 100;
+}</div>
+  </div>
+  
+  <div class="card" style="background: var(--bg-success); border: 0.5px solid var(--border-success);">
+    <h2 style="color: var(--text-success); margin-top: 0;">Part 3: Render to DOM function</h2>
+    <p style="font-size: 13px; color: var(--text-success); margin: 0;">Clears old content, builds table dynamically from array:</p>
+    <div class="code-highlight" style="border-left-color: var(--text-success);">function renderTable(arr) {
+  const table = document.getElementById('tableContainer');
+  if (arr.length === 0) {
+    table.innerHTML = '&lt;p class="empty-state"&gt;No expenses yet&lt;/p&gt;';
+    return;
+  }
+  let html = '&lt;table&gt;&lt;thead&gt;...&lt;/thead&gt;&lt;tbody&gt;';
+  arr.forEach(exp => {
+    html += `&lt;tr&gt;...&lt;/tr&gt;`;
+  });
+  html += '&lt;/tbody&gt;&lt;/table&gt;';
+  table.innerHTML = html;
+}</div>
+  </div>
+  
+  <div class="card" style="background: var(--bg-warning); border: 0.5px solid var(--border-warning);">
+    <h2 style="color: var(--text-warning); margin-top: 0;">Part 4: Event listener on button</h2>
+    <p style="font-size: 13px; color: var(--text-warning); margin: 0;">On click: read form inputs, push to array, re-render (no page refresh):</p>
+    <div class="code-highlight" style="border-left-color: var(--text-warning);">document.getElementById('addBtn').addEventListener('click', () => {
+  const newExpense = {
+    name: document.getElementById('expenseName').value,
+    amount: parseFloat(document.getElementById('expenseAmount').value),
+    category: document.getElementById('expenseCategory').value
+  };
+  expenses.push(newExpense);
+  renderTable(expenses);
+  updateStats();
+  clearForm();
+});</div>
+  </div>
+</div>
 
-    <script src="script.js"></script>
-  </body>
-</html>
+<script>
+let expenses = [
+  { name: "Coffee", amount: 4.50, category: "Food" },
+  { name: "Bus fare", amount: 2.75, category: "Transport" },
+  { name: "Movie ticket", amount: 12.00, category: "Entertainment" }
+];
+
+function calculateTotal(arr) {
+  let total = 0;
+  for (let i = 0; i < arr.length; i++) {
+    total += arr[i].amount;
+  }
+  return Math.round(total * 100) / 100;
+}
+
+function renderTable(arr) {
+  const container = document.getElementById('tableContainer');
+  
+  if (arr.length === 0) {
+    container.innerHTML = '<p class="empty-state">No expenses yet. Add one to get started!</p>';
+    return;
+  }
+  
+  let html = '<table><thead><tr><th>Expense</th><th>Category</th><th class="amount">Amount</th><th></th></tr></thead><tbody>';
+  
+  arr.forEach((expense, index) => {
+    const categoryClass = 'category-' + expense.category.toLowerCase();
+    html += `
+      <tr>
+        <td>${expense.name}</td>
+        <td><span class="category-badge ${categoryClass}">${expense.category}</span></td>
+        <td class="amount">$${expense.amount.toFixed(2)}</td>
+        <td><button class="delete-btn" onclick="deleteExpense(${index})" aria-label="Delete expense">×</button></td>
+      </tr>
+    `;
+  });
+  
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+function updateStats() {
+  const total = calculateTotal(expenses);
+  document.getElementById('totalDisplay').textContent = '$' + total.toFixed(2);
+  document.getElementById('countDisplay').textContent = expenses.length;
+}
+
+function clearForm() {
+  document.getElementById('expenseName').value = '';
+  document.getElementById('expenseAmount').value = '';
+  document.getElementById('expenseCategory').value = '';
+  document.getElementById('expenseName').focus();
+}
+
+function addExpense() {
+  const name = document.getElementById('expenseName').value.trim();
+  const amount = parseFloat(document.getElementById('expenseAmount').value);
+  const category = document.getElementById('expenseCategory').value;
+  
+  if (!name || !amount || !category || amount <= 0) {
+    alert('Please fill in all fields with valid values');
+    return;
+  }
+  
+  expenses.push({ name, amount, category });
+  
+  renderTable(expenses);
+  updateStats();
+  clearForm();
+}
+
+function deleteExpense(index) {
+  expenses.splice(index, 1);
+  renderTable(expenses);
+  updateStats();
+}
+
+document.getElementById('expenseAmount').addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') addExpense();
+});
+
+renderTable(expenses);
+updateStats();
+</script>
